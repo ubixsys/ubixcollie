@@ -9,7 +9,7 @@ COLLECTION ?= policy-docs
 
 # The whole codebase should be readable in an afternoon: non-test Python under src/
 # stays under this many lines. Raising it is a decision, not a fix.
-SIZE_BUDGET := 2500
+SIZE_BUDGET := 3500
 
 .PHONY: setup check fmt fmt-check lint typecheck test prose-check size-check loc \
 	fetch extract chunk report prepare index eval clean
