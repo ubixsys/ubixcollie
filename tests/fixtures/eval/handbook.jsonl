@@ -1,0 +1,36 @@
+{"id": "young-join", "question": "What paperwork proves where I live when signing up?", "document": "membership", "section": "Who can join", "value": "last three months"}
+{"id": "dues", "question": "How much does it cost to belong for a year?", "document": "membership", "section": "Yearly dues", "value": "$45"}
+{"id": "volunteer", "question": "Can I give my time rather than money?", "document": "membership", "section": "Volunteering", "value": "Twelve hours"}
+{"id": "leaving", "question": "When will I get money back after quitting?", "document": "membership", "section": "Ending", "value": "15 days"}
+{"id": "suspended", "question": "What happens if my item is over a month late?", "document": "membership", "section": "Suspension", "value": "30 days late"}
+{"id": "privacy", "question": "How long are records of what I borrowed kept?", "document": "membership", "section": "Privacy", "value": "18 months"}
+{"id": "hand-period", "question": "How many days can I keep a hand saw or other hand tools?", "document": "hand-tools", "section": "Loan period", "value": "14 days"}
+{"id": "hand-late", "question": "What is the late charge for a hand tool?", "document": "hand-tools", "section": "Late returns", "value": "50 cents"}
+{"id": "hand-sharpen", "question": "My chisel is blunt, should I sharpen it?", "document": "hand-tools", "section": "Care", "value": "HT-12"}
+{"id": "power-period", "question": "How long can power tools go out for?", "document": "power-tools", "section": "Loan period", "value": "5 days"}
+{"id": "power-limit", "question": "How many power tools may one member hold?", "document": "power-tools", "section": "Limits", "value": "three power tools"}
+{"id": "power-late", "question": "What is the daily late charge for a power tool?", "document": "power-tools", "section": "Late returns", "value": "$4"}
+{"id": "power-lost", "question": "What do I pay if I lost a power tool?", "document": "power-tools", "section": "Loss", "value": "60%"}
+{"id": "power-training", "question": "Do I need training before borrowing a chainsaw?", "document": "power-tools", "section": "Induction", "value": "one hour"}
+{"id": "garden-period", "question": "How long is a garden equipment loan in winter?", "document": "garden", "section": "Loan period", "value": "10 days"}
+{"id": "garden-late", "question": "What is the late charge for garden equipment?", "document": "garden", "section": "Late returns", "value": "$6"}
+{"id": "garden-dirty", "question": "Is there a charge for bringing back a mower dirty?", "document": "garden", "section": "Cleaning", "value": "$15"}
+{"id": "hold", "question": "How long do you hold a reserved item before someone else gets it?", "document": "reservations", "section": "Collecting", "value": "noon"}
+{"id": "cancel", "question": "How late can I cancel a booking?", "document": "reservations", "section": "Cancelling", "value": "24 hours"}
+{"id": "hours", "question": "When is the desk open on Saturday?", "document": "reservations", "section": "Opening hours", "value": "8 to 2"}
+{"id": "saw-steward", "question": "Who must be present when the lathe is running?", "document": "workshop", "section": "Supervision", "value": "steward"}
+{"id": "rags", "question": "Where do oily rags go?", "document": "workshop", "section": "Finishing", "value": "red steel bin"}
+{"id": "shelf", "question": "How long can I leave a project in the workshop?", "document": "workshop", "section": "Storage", "value": "21 days"}
+{"id": "fire", "question": "Where do we meet in a fire?", "document": "safety", "section": "Fire", "value": "bicycle racks"}
+{"id": "gift-age", "question": "How old can a donated tool be?", "document": "donations", "section": "What we accept", "value": "20 years"}
+{"id": "x-ptind", "question": "PT-IND", "document": "power-tools", "section": "Induction", "value": "three years"}
+{"id": "x-pt31", "question": "What is form PT-31 for?", "document": "power-tools", "section": "Care", "value": "damaged cord"}
+{"id": "x-sku", "question": "GX-2050", "document": "garden", "section": "Fuel", "value": "50:1"}
+{"id": "x-z87", "question": "Z87.1 eye protection", "document": "safety", "section": "Protective", "value": "Z87.1"}
+{"id": "x-rc7", "question": "RC-7 notices", "document": "safety", "section": "Recalls", "value": "RC-7"}
+{"id": "x-ld6", "question": "Who holds card LD-6?", "document": "safety", "section": "Ladders", "value": "six metres"}
+{"id": "t-router", "question": "deposit for the trim router", "document": "deposits", "section": "Deposit by item", "value": "Trim router | D68-690 | $35"}
+{"id": "t-hammer", "question": "What deposit does the rotary hammer need?", "document": "deposits", "section": "Deposit by item", "value": "Rotary hammer | E41-267 | $165"}
+{"id": "t-floor", "question": "How heavy is the floor sander?", "document": "deposits", "section": "Deposit by item", "value": "31.0 kg"}
+{"id": "t-code", "question": "Which item has shelf code F66-692?", "document": "deposits", "section": "Deposit by item", "value": "Scaffold tower"}
+{"id": "t-steamer", "question": "deposit for a wallpaper steamer", "document": "deposits", "section": "Deposit by item", "value": "$40 | 40.7 kg"}
