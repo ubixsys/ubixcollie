@@ -6,6 +6,27 @@ All notable changes to uBixCollie are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+
+- A floor for retrieval scores in CI: a change to chunking, keyword ranking or the merge
+  that loses a question on a small made-up collection fails the tests.
+
+### Changed
+
+- Only one `index` run per collection at a time: a second one stops with an error instead of
+  failing partway or embedding the same documents twice. Behind a connection pooler this
+  needs session mode.
+- The size budget for the code is 3,500 lines, up from 2,500.
+
+### Fixed
+
+- Two first runs against an empty database could fail creating the same tables.
+- The files under `data/` are replaced whole, so `index` can no longer read a half-written
+  one while another run rewrites it.
+- A short last piece of a section joined the piece before it even when that went past
+  `--max-chars`, by up to `--min-chars`. Now it joins only within the limit. Documents with
+  such a chunk are embedded again on the next `index`.
+
 ## [0.1.0-beta.4] - 2026-12-17
 
 ### Added

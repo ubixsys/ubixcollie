@@ -144,7 +144,8 @@ before trusting it. [docs/search.md](docs/search.md) has the details.
 - Its own user authentication, and hardening as a long-lived service. Documents can carry
   access keys; over HTTP a gateway or backend in front authenticates users and passes
   their keys, through MCP or plain JSON (`POST /search`).
-- An eval floor in CI, and a model-graded check that answers say only what the passages say.
+- A model-graded check that answers say only what the passages say, and an eval floor in CI
+  for a real embedding model (today's floor uses offline stand-in vectors).
 - Tables without ruling lines in PDFs are not recognized as tables, and there is no OCR.
 
 ## Docs
