@@ -392,7 +392,7 @@ def _pieces(group: list[_Unit], cfg: ChunkConfig) -> list[list[_Unit]]:
     if cur:
         last = sum(len(x.text) + 1 for x in cur)
         prev = sum(len(x.text) + 1 for x in pieces[-1]) if pieces else 0
-        merge = last < cfg.min_chars and prev + last <= cfg.max_chars + cfg.min_chars
+        merge = last < cfg.min_chars and prev + last - 1 <= cfg.max_chars  # the final newline
         if pieces and merge and not _is_part(cur[0]):  # a table part stays its own chunk
             pieces[-1].extend(cur)
         else:
