@@ -29,6 +29,7 @@ from . import evals, report
 from .chunk import ChunkConfig, chunk_document
 from .embed import from_env
 from .fetch import fetch_collection
+from .files import write_atomic
 from .formats import html_pages, markdown_pages
 from .model import Chunk, Page
 from .sources import load_collection
@@ -102,7 +103,7 @@ def _extract(args: argparse.Namespace) -> int:
             "stats": asdict(stats),
             "pages": [asdict(p) for p in pages],
         }
-        (base / "pages" / f"{doc['id']}.json").write_text(json.dumps(payload, indent=1) + "\n")
+        write_atomic(base / "pages" / f"{doc['id']}.json", json.dumps(payload, indent=1) + "\n")
         print(f"{doc['id']}: {kind}, {stats.pages} pages, {stats.tables_kept} tables")
     return 0
 
@@ -122,8 +123,8 @@ def _chunk(args: argparse.Namespace) -> int:
         payload = json.loads((base / "pages" / f"{doc['id']}.json").read_text())
         pages = [Page(p["number"], p["text"]) for p in payload["pages"]]
         chunks = chunk_document(doc["id"], pages, _config(args))
-        with (base / "chunks" / f"{doc['id']}.jsonl").open("w") as f:
-            f.writelines(json.dumps(c.to_dict()) + "\n" for c in chunks)
+        lines = "".join(json.dumps(c.to_dict()) + "\n" for c in chunks)
+        write_atomic(base / "chunks" / f"{doc['id']}.jsonl", lines)
         print(f"{doc['id']}: {len(chunks)} chunks")
     return 0
 

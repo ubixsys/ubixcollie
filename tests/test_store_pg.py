@@ -429,3 +429,44 @@ def test_ping_is_quick_and_fails_fast_when_the_database_is_gone(store: object) -
     with pytest.raises(psycopg.OperationalError):
         gone.ping()
     assert time.monotonic() - start < 5
+
+
+def test_a_second_index_run_of_a_collection_is_refused(store: object) -> None:
+    from ubixcollie.store import PgStore
+
+    assert isinstance(store, PgStore)
+
+    class Overlapping(HashEmbedder):
+        """Starts other index runs while this one is embedding."""
+
+        def embed(self, texts: Any, *, query: bool = False) -> list[list[float]]:
+            with pytest.raises(RuntimeError, match="another index run of 'busy' is in progress"):
+                _index(store, [_doc("policy")], collection="busy")
+            assert _index(store, [_doc("help")], collection="other")["indexed"] == 1
+            return super().embed(texts, query=query)
+
+    from ubixcollie.store import index_collection
+
+    chunks = {"policy": _chunks("policy", POLICY)}
+    done = index_collection(store, Overlapping(), "busy", [_doc("policy")], chunks)
+    assert done["indexed"] == 1
+    # The lock goes with the run, also when it fails.
+    with pytest.raises(KeyError):
+        index_collection(store, HashEmbedder(), "busy", [_doc("policy")], {})
+    assert _index(store, [_doc("policy")], collection="busy")["unchanged"] == 1
+
+
+def test_first_runs_can_create_the_tables_at_the_same_time(store: object) -> None:
+    from concurrent.futures import ThreadPoolExecutor
+
+    import psycopg
+
+    from ubixcollie.store import PgStore
+
+    assert isinstance(store, PgStore)
+    for _ in range(5):
+        with psycopg.connect(DSN, autocommit=True) as conn:
+            conn.execute("DROP TABLE IF EXISTS chunks, documents")
+        with ThreadPoolExecutor(8) as pool:
+            for f in [pool.submit(store.migrate) for _ in range(8)]:
+                f.result()
