@@ -1,6 +1,6 @@
 # uBixCollie documentation
 
-The fourth beta, v0.1.0-beta.4, is released. uBixCollie is experimental: see the README for
+The fifth beta, v0.1.0-beta.5, is released. uBixCollie is experimental: see the README for
 what is not built yet.
 
 - [How documents are chunked](chunking.md)

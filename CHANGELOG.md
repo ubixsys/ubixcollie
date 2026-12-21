@@ -6,6 +6,8 @@ All notable changes to uBixCollie are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.1.0-beta.5] - 2026-12-21
+
 ### Added
 
 - A floor for retrieval scores in CI: a change to chunking, keyword ranking or the merge

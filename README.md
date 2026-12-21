@@ -7,7 +7,7 @@ system, built to be called by an AI agent or chatbot as an MCP tool.
 It is named after Chaser, a Border Collie who learned the names of over 1,000 toys and could
 fetch any one of them on request.
 
-> **Status: beta (v0.1.0-beta.4), experimental.** Indexing, hybrid search and the MCP search tool work, are
+> **Status: beta (v0.1.0-beta.5), experimental.** Indexing, hybrid search and the MCP search tool work, are
 > tested in CI against a real PostgreSQL with pgvector, and are measured with an eval set.
 > It has not run as a long-lived service, does not authenticate users itself (a gateway in
 > front does), has no answer tool yet, and has been measured on one small public
@@ -60,11 +60,11 @@ questions favour keyword search by how they were chosen; docs/search.md has the 
 
 ## Install
 
-The latest beta, v0.1.0-beta.4, installs from its tag:
+The latest beta, v0.1.0-beta.5, installs from its tag:
 
 ```
 python3 -m venv collie && collie/bin/pip install \
-  "git+https://github.com/ubixsys/ubixcollie@v0.1.0-beta.4"
+  "git+https://github.com/ubixsys/ubixcollie@v0.1.0-beta.5"
 collie/bin/ubixcollie --help
 ```
 
