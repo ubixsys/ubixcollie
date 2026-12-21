@@ -1,6 +1,6 @@
 [project]
 name = "ubixcollie"
-version = "0.1.0b4"
+version = "0.1.0b5"
 description = "Retrieval for the uBix family: index documents, find passages, cite them."
 readme = "README.md"
 license = "BSD-3-Clause"
