@@ -14,6 +14,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from .files import write_atomic
 from .sources import SUFFIXES, Collection, Source
 
 USER_AGENT = "ubixcollie-fetch/0.1 (document indexer)"
@@ -84,7 +85,7 @@ def fetch_collection(coll: Collection, data_dir: Path, *, force: bool = False) -
             entry["error"] = f"{type(e).__name__}: {e}"
         else:
             file = f"{src.id}.{kind}"
-            (out / file).write_bytes(body)
+            write_atomic(out / file, body)
             entry.update(
                 file=file,
                 type=kind,
@@ -95,5 +96,5 @@ def fetch_collection(coll: Collection, data_dir: Path, *, force: bool = False) -
         entries.append(entry)
 
     manifest = {"collection": coll.name, "description": coll.description, "documents": entries}
-    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
+    write_atomic(manifest_path, json.dumps(manifest, indent=2) + "\n")
     return manifest

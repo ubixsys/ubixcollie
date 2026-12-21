@@ -52,6 +52,15 @@ untested.
 **Indexing while serving** is safe: each document's chunks are replaced in one
 transaction, so a search sees a document's old chunks or its new ones, never a mix.
 
+**One index run per collection at a time.** A second `index` of the same collection, from
+any machine, stops with an error and exit code 2 while the first is running: run it again
+afterwards, since it may have had newer documents. Different collections can be indexed at
+the same time. The lock is a PostgreSQL advisory lock held by a connection that stays open
+for the whole run, and the database frees it when that connection ends, even after a crash.
+Connect directly or through a pooler in session mode: a pooler in transaction mode does not
+keep the lock. The files under `data/` have no lock, but each is replaced whole, so a step
+never reads half a file that another run is writing.
+
 ## Search
 
 ```
@@ -300,6 +309,12 @@ ubixcollie eval policy-docs --min-recall 0.8    # exits 1 if hybrid hit@5 is bel
 Each run is saved to `data/<collection>/evals/` with the model and chunk settings, so two
 runs can be compared.
 
+**The floor in CI.** `tests/test_eval_floor.py` indexes a small made-up collection
+(`tests/fixtures/eval`, 36 questions over nine documents) and fails when a score drops below
+its floor. It uses the offline word-overlap vectors, so it guards chunking, keyword ranking
+and the merge, not an embedding model. Run `ubixcollie eval policy-docs` with a real model
+before and after changing anything search depends on.
+
 ### Results
 
 `evals/policy-docs.jsonl` has 60 questions over six documents, each with the passage and an
@@ -310,16 +325,16 @@ locally, PostgreSQL 18 and pgvector 0.8:
 
 | Questions | Mode | hit@1 | hit@5 | MRR | value@5 |
 |---|---|---|---|---|---|
-| 30 plain language | vector | 0.73 | 0.93 | 0.81 | 0.89 |
-| | keyword | 0.47 | 0.90 | 0.62 | 0.86 |
+| 30 plain language | vector | 0.73 | 0.93 | 0.81 | 0.86 |
+| | keyword | 0.47 | 0.90 | 0.63 | 0.86 |
 | | hybrid | 0.70 | 0.97 | 0.81 | 0.96 |
 | 21 exact term | vector | 0.33 | 0.57 | 0.42 | 0.52 |
 | | keyword | 0.95 | 1.00 | 0.97 | 1.00 |
-| | hybrid | 0.48 | 0.86 | 0.64 | 0.86 |
+| | hybrid | 0.48 | 0.86 | 0.63 | 0.86 |
 | 9 long table | vector | 0.33 | 0.67 | 0.42 | 0.56 |
 | | keyword | 0.78 | 1.00 | 0.83 | 1.00 |
 | | hybrid | 0.67 | 0.78 | 0.70 | 0.78 |
-| all 60 | vector | 0.53 | 0.77 | 0.62 | 0.71 |
+| all 60 | vector | 0.53 | 0.77 | 0.62 | 0.69 |
 | | keyword | 0.68 | 0.95 | 0.78 | 0.93 |
 | | hybrid | 0.62 | 0.90 | 0.73 | 0.90 |
 

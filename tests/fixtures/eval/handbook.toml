@@ -1,0 +1,6 @@
+# A made-up tool library's handbook, written for the retrieval floor in test_eval_floor.py.
+name = "handbook"
+description = "rules of a made-up tool library: membership, loans, fees, workshop, safety"
+
+[[folder]]
+path = "docs"

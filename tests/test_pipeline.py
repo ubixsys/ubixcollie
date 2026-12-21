@@ -323,3 +323,23 @@ def test_document_ids_may_keep_case_and_underscores(tmp_path: Path) -> None:
     )
     with pytest.raises(ValueError, match="duplicate document id 'doc' \\(ids ignore case\\)"):
         load_collection(tmp_path / "c.toml")
+
+
+def test_a_failed_write_leaves_the_old_file_and_no_litter(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from ubixcollie.files import write_atomic
+
+    path = tmp_path / "a.jsonl"
+    write_atomic(path, "old\n")
+
+    def full(self: Path, data: bytes) -> int:
+        with self.open("wb") as f:
+            f.write(data[:2])
+        raise OSError("disk full")
+
+    monkeypatch.setattr(Path, "write_bytes", full)
+    with pytest.raises(OSError, match="disk full"):
+        write_atomic(path, "new text\n")
+    assert path.read_text() == "old\n"
+    assert list(tmp_path.iterdir()) == [path]

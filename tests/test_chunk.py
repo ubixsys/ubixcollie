@@ -200,7 +200,7 @@ def test_long_prose_splits_with_overlap_from_the_previous_piece() -> None:
         assert 0 < cur.overlap_chars <= SMALL.overlap_chars + 1
         overlap = cur.text[: cur.overlap_chars].strip()
         assert flat(prev.text).endswith(flat(overlap))
-        assert len(cur.text) - cur.overlap_chars <= SMALL.max_chars + SMALL.min_chars
+        assert len(cur.text) - cur.overlap_chars <= SMALL.max_chars
 
 
 def test_split_falls_at_a_sentence_end() -> None:
@@ -366,3 +366,12 @@ def test_a_heading_counts_in_a_long_paragraphs_first_chunk() -> None:
     cfg = ChunkConfig(max_chars=400, min_chars=80, overlap_chars=0)
     first, *rest = chunk_document("t", pages_from(text), cfg)
     assert rest and first.text.startswith("A heading") and len(first.text) <= 400
+
+
+def test_a_short_last_piece_joins_the_one_before_only_within_the_limit() -> None:
+    cfg = ChunkConfig(max_chars=400, min_chars=80, overlap_chars=0)
+    for size, pieces in ((350, 1), (351, 2)):  # 350 + a space or newline + 49 is the limit
+        first, last = "A" * (size - 1) + ".", "B" * 48 + "."
+        chunks = chunk_document("t", pages_from(f"{first}\n\n{last}\n"), cfg)
+        assert len(chunks) == pieces
+        assert all(len(c.text) <= 400 for c in chunks)

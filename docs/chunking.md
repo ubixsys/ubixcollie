@@ -47,7 +47,8 @@ A Markdown file already looks like this, so it can go straight to the chunker.
 3. A section longer than `--max-chars` (2,000) is split between units, never inside a
    clause or a table row. A plain paragraph may be split inside, at a line that ends a
    sentence. Each later piece starts with up to `--overlap` (200) characters of the last
-   sentences before it.
+   sentences before it, on top of the limit. A last piece shorter than `--min-chars` (300)
+   joins the piece before it when both fit the limit together.
 4. A table longer than the limit is split between rows. Each part starts with
    `(table, part 2 of 4)`, repeats the table's header row, and cites the pages of its own
    rows. A line with no cell separator stays with the row above it: pdfplumber turns a

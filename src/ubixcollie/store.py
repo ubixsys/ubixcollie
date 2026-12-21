@@ -111,7 +111,29 @@ class PgStore:
 
     def migrate(self) -> None:
         with self._conn() as conn:
+            # IF NOT EXISTS alone can fail when two first runs create the same table.
+            conn.execute("SELECT pg_advisory_xact_lock(hashtextextended('ubixcollie:schema', 0))")
             conn.execute(SCHEMA)
+
+    @contextmanager
+    def index_lock(self, collection: str) -> Iterator[None]:
+        """One index run per collection at a time; a second one is refused, not queued.
+
+        The lock belongs to a connection of its own, so the database frees it when the run
+        ends, however it ends. It is per schema, as the tables are.
+        """
+        with psycopg.connect(self.dsn, autocommit=True) as conn:
+            row = conn.execute(
+                "SELECT pg_try_advisory_lock(hashtextextended("
+                "concat_ws(':', 'ubixcollie:index', current_schema(), %s::text), 0))",
+                (collection,),
+            ).fetchone()
+            if not (row and row[0]):
+                raise RuntimeError(
+                    f"another index run of {collection!r} is in progress: run this one again"
+                    " when it ends"
+                )
+            yield
 
     def index_keys(self, collection: str) -> dict[str, tuple[str, list[str], str]]:
         """Each indexed document's index key, access keys and citation source."""
@@ -259,7 +281,18 @@ def index_collection(
     chunks: dict[str, list[Chunk]],
 ) -> dict[str, int]:
     """Embed and store every document whose content, settings or model changed."""
-    store.migrate()
+    with store.index_lock(collection):
+        store.migrate()
+        return _index_changed(store, embedder, collection, documents, chunks)
+
+
+def _index_changed(
+    store: PgStore,
+    embedder: Embedder,
+    collection: str,
+    documents: Sequence[dict[str, Any]],
+    chunks: dict[str, list[Chunk]],
+) -> dict[str, int]:
     known = store.index_keys(collection)
     done = {"indexed": 0, "unchanged": 0, "chunks": 0, "removed": 0, "updated": 0}
     for doc in documents:

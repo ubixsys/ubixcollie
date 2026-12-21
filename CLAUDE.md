@@ -16,8 +16,8 @@ page). It is early and experimental. What exists:
 - `serve`: an MCP server with one read-only search tool per collection.
 - `eval`: retrieval scores (hit@1, hit@k, MRR, value@k) per search mode.
 
-Not built yet: an answer tool, a second answer provider, faithfulness grading, an eval
-floor in CI, deployment. Do not start them without the maintainer. The vision,
+Not built yet: an answer tool, a second answer provider, faithfulness grading, deployment.
+Do not start them without the maintainer. The vision,
 requirements, design and roadmap are kept by the maintainer outside this repo; a
 session's brief carries what it needs from them.
 
@@ -39,6 +39,7 @@ Python, one package under `src/ubixcollie/`. `make check` is the gate: `ruff for
 | `store` | `PgStore`: schema, replace a document's chunks, vector and keyword queries, `index_collection` |
 | `search` | `Store` interface, `Hit` with its citation, rank fusion. Pure |
 | `serve` | The MCP server (`mcp` SDK 2.x, `MCPServer`) |
+| `files` | `write_atomic`: replace a file whole, never half-written |
 | `evals` | Load questions, score them per mode |
 | `cli` | `ubixcollie COMMAND COLLECTION`; settings from `UBIXCOLLIE_*` variables |
 
@@ -47,16 +48,16 @@ Rules for the code:
 - **Source documents never go in git.** `data/` is ignored. Fetch them from the URLs in
   `collections/`.
 - **Test fixtures are written for the tests**, never copied from the fetched documents.
-- **Size budget.** Non-test Python under `src/` stays under 2,500 lines (`make
+- **Size budget.** Non-test Python under `src/` stays under 3,500 lines (`make
   size-check`, `make loc`). Prefer deleting code to adding it; raising the budget is the
   maintainer's call.
 - **Dependencies.** pdfplumber, the MCP Python SDK (`mcp`, 2.x) and psycopg 3 at run
   time; ruff, mypy and pytest for development. Nothing else without asking. Network
   services in use: PostgreSQL with pgvector, and an embedding endpoint. Adding another
   needs the maintainer. Fetching and the embedding client use the standard library.
-- **Tests need no network.** PostgreSQL tests (`tests/test_store_pg.py`) run only when
-  `UBIXCOLLIE_TEST_DSN` is set; CI's `postgres-check` job sets it against a throwaway
-  pgvector container. Embeddings in tests use `HashEmbedder` or a fake endpoint.
+- **Tests need no network.** PostgreSQL tests (`tests/test_store_pg.py`, and the
+  retrieval floor in `tests/test_eval_floor.py`) run only when `UBIXCOLLIE_TEST_DSN` is
+  set; CI's `postgres-check` job sets it against a throwaway pgvector container. Embeddings in tests use `HashEmbedder` or a fake endpoint.
 - **The chunker's promise:** a numbered clause or a table row is never split between
   chunks. A table longer than the limit is split only between rows, and each part repeats
   the header row and says which part it is. Every chunk carries document, section and
