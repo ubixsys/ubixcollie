@@ -6,6 +6,12 @@ All notable changes to uBixCollie are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+
+- The `require-approval` job reads the group's `KELPIE_GITLAB_TOKEN`, the token Kelpie's
+  review already uses, so a project needs no token of its own. `APPROVAL_CHECK_TOKEN` still
+  works when it is unset.
+
 ## [0.1.0-beta.5] - 2026-12-21
 
 ### Added
