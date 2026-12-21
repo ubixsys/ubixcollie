@@ -29,7 +29,8 @@
 # anyone holding an owner's credentials can make it.
 #
 # Environment:
-#   APPROVAL_CHECK_TOKEN   project access token, Reporter role, read_api scope (required)
+#   KELPIE_GITLAB_TOKEN    the group's Kelpie token (Reporter, api); or APPROVAL_CHECK_TOKEN,
+#                          a project access token (Reporter, read_api). One is required.
 #   MERGE_APPROVAL_OWNERS  usernames whose sign-off counts (optional)
 #   CI_API_V4_URL, CI_PROJECT_ID, CI_MERGE_REQUEST_IID  set by GitLab in MR pipelines
 #
@@ -45,11 +46,13 @@ fail() {
 API="${CI_API_V4_URL:-}"
 PROJECT="${CI_PROJECT_ID:-}"
 IID="${CI_MERGE_REQUEST_IID:-}"
-TOKEN="${APPROVAL_CHECK_TOKEN:-}"
+TOKEN="${KELPIE_GITLAB_TOKEN:-${APPROVAL_CHECK_TOKEN:-}}"
+TOKEN_NAME=KELPIE_GITLAB_TOKEN
+[ -n "${KELPIE_GITLAB_TOKEN:-}" ] || TOKEN_NAME=APPROVAL_CHECK_TOKEN
 
 [ -n "$IID" ] || fail "CI_MERGE_REQUEST_IID is not set: this job only judges merge request pipelines."
 [ -n "$API" ] && [ -n "$PROJECT" ] || fail "CI_API_V4_URL or CI_PROJECT_ID is not set: cannot reach the GitLab API."
-[ -n "$TOKEN" ] || fail "APPROVAL_CHECK_TOKEN is not set (it must be masked but not protected, so MR branches get it). Refusing to pass unchecked."
+[ -n "$TOKEN" ] || fail "neither KELPIE_GITLAB_TOKEN nor APPROVAL_CHECK_TOKEN is set (it must be masked but not protected, so MR branches get it). Refusing to pass unchecked."
 command -v curl >/dev/null 2>&1 || fail "curl is not installed on the runner."
 if command -v jq >/dev/null 2>&1; then
     JSON=jq
@@ -76,7 +79,7 @@ get() {
     [ "$rc" = 0 ] || fail "could not reach GitLab for ${what} (curl exit ${rc}: ${err})."
     case "$code" in
         200) ;;
-        401) fail "GitLab answered HTTP 401 for ${what}: APPROVAL_CHECK_TOKEN is wrong, expired or revoked." ;;
+        401) fail "GitLab answered HTTP 401 for ${what}: ${TOKEN_NAME} is wrong, expired or revoked." ;;
         403|404) fail "GitLab answered HTTP ${code} for ${what}: the token needs the Reporter role and read_api scope on this project." ;;
         *) fail "GitLab answered HTTP ${code} for ${what}." ;;
     esac

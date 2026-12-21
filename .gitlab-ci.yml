@@ -86,7 +86,8 @@ postgres-check:
 # (bin/ci/require-approval.sh). With "Pipelines must succeed" on, this job failing keeps a
 # merge waiting for a person. Agents never approve. GitLab does not re-run a pipeline on
 # approval: approve, then retry this job.
-# APPROVAL_CHECK_TOKEN: project access token, Reporter role, read_api scope. Masked but not
+# The token: KELPIE_GITLAB_TOKEN, the group variable Kelpie's review already uses; or
+# APPROVAL_CHECK_TOKEN, a project access token (Reporter, read_api). Masked but not
 # protected, so MR branches receive it. MERGE_APPROVAL_OWNERS (optional) lists usernames
 # whose sign-off counts, including on their own MR.
 require-approval:
